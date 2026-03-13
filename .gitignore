@@ -1,0 +1,20 @@
+# Dependencies
+**/node_modules/
+
+# Environment files
+**/.env
+**/.env.*
+
+# Uploads and generated files
+backend/uploads/
+
+# Build outputs
+**/dist/
+**/build/
+
+# Logs
+**/*.log
+
+# OS files
+.DS_Store
+Thumbs.db

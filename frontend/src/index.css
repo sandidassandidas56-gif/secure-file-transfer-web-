@@ -1,0 +1,53 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-cyber-900 text-slate-100 min-h-screen font-sans;
+    background-image: radial-gradient(1000px 520px at 12% -8%, rgba(56, 189, 248, 0.18), transparent 60%),
+      radial-gradient(860px 520px at 88% 12%, rgba(168, 85, 247, 0.16), transparent 58%),
+      radial-gradient(640px 420px at 50% 90%, rgba(255, 45, 45, 0.12), transparent 60%),
+      linear-gradient(160deg, #05060d, #0b1020 45%, #0a0f1a);
+  }
+}
+
+@layer components {
+  .glass {
+    @apply bg-white/5 border border-white/10 backdrop-blur-xl shadow-glow;
+  }
+
+  .glow-border {
+    @apply border border-neon-500/40 shadow-glow;
+  }
+
+  .neon-text {
+    @apply text-neon-500 drop-shadow-[0_0_14px_rgba(255,45,45,0.55)];
+  }
+
+  .btn-primary {
+    @apply rounded-2xl bg-neon-600 text-white shadow-glow transition hover:bg-neon-500 focus:outline-none focus:ring-2 focus:ring-neon-500/40;
+  }
+
+  .btn-secondary {
+    @apply rounded-xl border border-white/10 bg-white/5 text-slate-200 transition hover:border-neon-500/50 hover:text-white;
+  }
+
+  .btn-accent {
+    @apply rounded-xl border border-electric-500 border-opacity-50 bg-electric-500 bg-opacity-20 text-electric-200 transition hover:bg-opacity-30 hover:text-white;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-white/10 bg-cyber-800/60 px-4 py-3 text-sm text-slate-200 transition focus:border-electric-500/60 focus:outline-none focus:ring-2 focus:ring-electric-500/20;
+  }
+}
+
+@layer utilities {
+  .scan-grid {
+    background-image: linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(168, 85, 247, 0.08) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+}
