@@ -1,164 +1,101 @@
-# Hawkins Secure File Exchange
+# Hawkins Link – Local P2P File Exchange
 
-A secure file sharing platform with AES encryption, virus scanning, self-destructing files, QR code sharing, and activity logs.
-
-## Tech Stack
-- **Frontend:** React.js (Vite)
-- **Backend:** Node.js (Express)
-- **Database:** MongoDB
-- **File Upload:** Multer
-- **Authentication:** JWT + bcrypt
-- **Encryption:** AES (Node.js crypto)
-- **Virus Scanning:** ClamAV
+A local-network, browser-to-browser file transfer app. Devices discover each other through a signaling server (Socket.io) and then transfer files directly via WebRTC DataChannels.
 
 ## Features
-- User registration/login (JWT, bcrypt)
-- Secure file upload (AES encryption)
-- Virus scan before upload (ClamAV)
-- Self-destructing files (delete after download)
-- QR code file sharing
-- Activity logs (MongoDB dashboard)
+- Real-time device discovery on the same signaling server
+- QR and code-based pairing
+- WebRTC DataChannel file transfer
+- Chunked transfer with live progress and speed
+- Incoming file accept/reject flow
+- Received files list with local download
+- Mobile-friendly UI with animated sidebar
 
-## Folder Structure
+## Tech Stack
+- **Frontend:** React + Vite + Tailwind CSS + Framer Motion
+- **Backend:** Node.js + Express + Socket.io
+- **P2P:** WebRTC DataChannels
+- **Pairing:** QR code + 6-digit code
 
-### Backend
+## Project Structure
 ```
 backend/
-  src/
-    index.js
-  routes/
-    auth.js
-    file.js
-    log.js
-  models/
-    User.js
-    File.js
-    Log.js
-  controllers/
-    authController.js
-    fileController.js
-    logController.js
-  middleware/
-    auth.js
-    virusScan.js
-  utils/
-    encryption.js
-    qrcode.js
-  config/
-  .env.example
+  server.js
+  socketHandler.js
+  webrtcSignaling.js
   package.json
-```
 
-### Frontend
-```
 frontend/
   src/
-    components/
-      FileUpload.jsx
-      PrivateRoute.jsx
-    pages/
-      LoginPage.jsx
-      RegisterPage.jsx
-      DashboardPage.jsx
-      UploadPage.jsx
-      SharePage.jsx
+    p2p/
+      P2PApp.jsx
+      components/
+      services/
+      utils/
     App.jsx
     main.jsx
     index.css
+  vite.config.js
   package.json
 ```
 
-## MongoDB Schemas
+## How It Works
+1. **Device Discovery**: Each device registers on the signaling server. The server broadcasts the device list in real time.
+2. **Pairing**: One device creates a 6-digit code (and QR). The other device joins by scanning or entering the code.
+3. **Signaling**: Socket.io exchanges WebRTC offers/answers and ICE candidates.
+4. **Transfer**: Files are split into chunks and sent over the WebRTC DataChannel. Progress updates in real time.
+5. **Receive**: Incoming file shows Accept/Reject. Accepted files are reconstructed in-browser and downloadable.
 
-### User
-```
-{
-  username: String,
-  password: String (hashed)
-}
-```
+## Local Setup
 
-### File
-```
-{
-  filename: String,
-  originalname: String,
-  mimetype: String,
-  size: Number,
-  owner: ObjectId (User),
-  encryptedPath: String,
-  shareId: String,
-  uploadedAt: Date,
-  downloaded: Boolean
-}
-```
-
-### Log
-```
-{
-  file: ObjectId (File),
-  user: ObjectId (User),
-  action: String,
-  timestamp: Date,
-  filename: String
-}
-```
-
-## API Example
-
-### Register
-- **POST** `/api/auth/register`
-- **Body:** `{ username, password }`
-- **Response:** `{ message }`
-
-### Login
-- **POST** `/api/auth/login`
-- **Body:** `{ username, password }`
-- **Response:** `{ token }`
-
-### Upload File
-- **POST** `/api/file/upload` (multipart/form-data, field: file)
-- **Headers:** `Authorization: Bearer <token>`
-- **Response:** `{ message, fileId, shareId }`
-
-### Get Share Link & QR
-- **GET** `/api/file/share/:id`
-- **Headers:** `Authorization: Bearer <token>`
-- **Response:** `{ link, qr }`
-
-### Download File
-- **GET** `/api/file/download/:id`
-- **Response:** (file download)
-
-### Get Activity Logs
-- **GET** `/api/logs`
-- **Headers:** `Authorization: Bearer <token>`
-- **Response:** `[ { action, filename, timestamp } ]`
-
-## Running Locally
-
-### Prerequisites
-- Node.js & npm
-- MongoDB
-- ClamAV (running on default port 3310)
-
-### Backend
+### 1) Backend
 ```
 cd backend
-cp .env.example .env
 npm install
 npm run dev
 ```
 
-### Frontend
+### 2) Frontend
 ```
 cd frontend
 npm install
 npm run dev
 ```
 
-- Frontend: http://localhost:5173
-- Backend: http://localhost:5000
+## Use on Two Laptops (Same Wi-Fi)
+1. Start backend and frontend on the host laptop.
+2. Use the **Vite Network URL** on both laptops (not localhost).
+3. Pair using QR or code, then send files from Transfers tab.
 
----
-Replace secrets in `.env` before running in production.
+## Use on Phone
+1. Ensure phone is on the same Wi-Fi as the host laptop.
+2. Open the Vite Network URL on the phone.
+3. The QR code should open the same LAN URL.
+
+## Environment (Frontend)
+Create `frontend/.env`:
+```
+VITE_SIGNALING_URL=http://<host-lan-ip>:5004
+VITE_PUBLIC_URL=http://<host-lan-ip>:5173
+```
+
+If Vite switches to another port (e.g., 5174), update `VITE_PUBLIC_URL` accordingly and restart the frontend.
+
+## Troubleshooting
+- **Phone cannot open app**: Check same Wi-Fi, firewall rules, and LAN URL.
+- **Pairing stuck**: Ensure phone can open `http://<host-lan-ip>:5004/api/health` and restart both apps.
+- **No devices listed**: Check backend is running and ports are open.
+
+## Scripts
+Frontend:
+```
+npm run dev
+npm run build
+npm run preview
+```
+
+Backend:
+```
+npm run dev
+npm run start
+```
